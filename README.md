@@ -2,6 +2,9 @@
 
 A sleek, privacy-first progressive web app (PWA) for tracking daily weight. Features a custom calendar, interactive trend charts, unit toggling (kg/lbs), and dark/light themes. All data is stored locally in your browser.
 
+<img width="893" height="1024" alt="wt" src="https://github.com/user-attachments/assets/7dd20c83-047a-4618-8540-6c36dc6f0728" />
+
+
 ## ✨ Features
 - 📊 **Interactive Charts**: Visualize your progress with smooth, theme-aware line charts (powered by Chart.js)
 - 📅 **Custom Date Picker**: Clean, built-in calendar for easy date selection
