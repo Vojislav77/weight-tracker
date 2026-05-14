@@ -24,6 +24,7 @@ A sleek, privacy-first progressive web app (PWA) for tracking daily weight. Feat
 ## 🚀 Getting Started
 1. Clone or download this repository
 2. Ensure `Chart.js` is linked in your `index.html` (add this before your closing `</body>` tag):
+   
    ```html
    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
    <script src="app.js" defer></script>
