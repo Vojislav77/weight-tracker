@@ -6,7 +6,6 @@ A responsive, privacy-focused Progressive Web Application (PWA) designed to help
 
 
 Live Demo
-
 [Click here to try it live](https://vojislav77.github.io/weight-tracker)
 
 ## Features
