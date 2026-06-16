@@ -4,7 +4,9 @@ A responsive, privacy-focused Progressive Web Application (PWA) designed to help
 
 <img width="831" height="1174" alt="wt" src="https://github.com/user-attachments/assets/0272cdd5-5cbf-4d27-8ac0-1e587a2eed7f" />
 
+
 Live Demo
+
 [Click here to try it live](https://vojislav77.github.io/weight-tracker)
 
 ## Features
