@@ -53,6 +53,8 @@ const btnImport = document.getElementById('btnImport');
 const importFileInput = document.getElementById('importFileInput');
 const dateFormatToggle = document.getElementById('dateFormatToggle');
 if (!dateFormatToggle) console.warn('dateFormatToggle element not found');
+const backupReminder = document.getElementById('backupReminder');
+const backupReminderDismiss = document.getElementById('backupReminderDismiss');
 
 // BMI Elements
 const heightInput = document.getElementById('heightInput');
@@ -634,6 +636,22 @@ btnExport.addEventListener('click', () => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+
+    try {
+        localStorage.setItem('lastBackupDate', getLocalDateString(new Date()));
+    } catch (e) {
+        console.warn('Failed to save last backup date:', e);
+    }
+    updateBackupReminder();
+});
+
+backupReminderDismiss.addEventListener('click', () => {
+    try {
+        localStorage.setItem('backupReminderDismissedAt', getLocalDateString(new Date()));
+    } catch (e) {
+        console.warn('Failed to save reminder dismissal:', e);
+    }
+    updateBackupReminder();
 });
 
 btnImport.addEventListener('click', () => {
@@ -730,6 +748,30 @@ function deleteEntry(date) {
     updateUI();
 }
 
+// ─── Backup Reminder ───
+
+const BACKUP_REMINDER_DAYS = 7;
+
+function shouldShowBackupReminder() {
+    if (weightData.length === 0) return false;
+    const lastBackup = localStorage.getItem('lastBackupDate');
+    if (lastBackup) {
+        const daysSince = (Date.now() - parseLocalDate(lastBackup).getTime()) / 86400000;
+        if (daysSince < BACKUP_REMINDER_DAYS) return false;
+    }
+    const dismissedAt = localStorage.getItem('backupReminderDismissedAt');
+    if (dismissedAt) {
+        const daysSinceDismiss = (Date.now() - parseLocalDate(dismissedAt).getTime()) / 86400000;
+        if (daysSinceDismiss < BACKUP_REMINDER_DAYS) return false;
+    }
+    return true;
+}
+
+function updateBackupReminder() {
+    if (!backupReminder) return;
+    backupReminder.style.display = shouldShowBackupReminder() ? 'flex' : 'none';
+}
+
 function getDisplayWeight(weightInKg) {
     if (isLbs) {
         return (weightInKg * KG_TO_LBS).toFixed(1);
@@ -775,6 +817,7 @@ function updateUI() {
 
     renderHistory(unitText);
     renderChart(unitText);
+    updateBackupReminder();
 }
 
 function updateStats(unitText) {
@@ -822,7 +865,10 @@ function renderHistory(unitText) {
     historyList.innerHTML = '';
 
     if (weightData.length === 0) {
-        historyList.innerHTML = '<p style="text-align:center; color: var(--text-muted); padding: 1rem;">No entries yet. Start tracking!</p>';
+        const empty = document.createElement('p');
+        empty.style.cssText = 'text-align:center; color: var(--text-muted); padding: 1rem;';
+        empty.textContent = 'No entries yet. Start tracking!';
+        historyList.appendChild(empty);
         return;
     }
 
@@ -835,20 +881,34 @@ function renderHistory(unitText) {
 
         const dateStr = formatDisplayDate(entry.date);
 
-        let bmiBadge = '';
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'history-date';
+        dateSpan.textContent = dateStr;
+
+        const weightSpan = document.createElement('span');
+        weightSpan.className = 'history-weight';
+        weightSpan.textContent = `${getDisplayWeight(entry.weightInKg)} ${unitText}`;
+
         if (userHeightCm) {
             const bmi = calculateBMI(entry.weightInKg, userHeightCm);
             if (bmi !== null) {
                 const cat = getBMICategory(bmi);
-                bmiBadge = `<span class="bmi-badge ${cat.class}">${formatBMI(bmi)}</span>`;
+                const bmiBadge = document.createElement('span');
+                bmiBadge.className = `bmi-badge ${cat.class}`;
+                bmiBadge.textContent = formatBMI(bmi);
+                weightSpan.appendChild(bmiBadge);
             }
         }
 
-        div.innerHTML = `
-            <span class="history-date">${dateStr}</span>
-            <span class="history-weight">${getDisplayWeight(entry.weightInKg)} ${unitText}${bmiBadge}</span>
-            <button class="btn-delete" data-date="${entry.date}" aria-label="Delete entry for ${dateStr}">Delete</button>
-        `;
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn-delete';
+        deleteBtn.dataset.date = entry.date;
+        deleteBtn.setAttribute('aria-label', `Delete entry for ${dateStr}`);
+        deleteBtn.textContent = 'Delete';
+
+        div.appendChild(dateSpan);
+        div.appendChild(weightSpan);
+        div.appendChild(deleteBtn);
         historyList.appendChild(div);
     });
 }
@@ -1003,7 +1063,9 @@ function renderChart(unitText) {
                         displayColors: false,
                         callbacks: {
                             label: function(context) {
-                                return `${context.dataset.label}: ${context.parsed.y} ${unitText}`;
+                                const label = context.dataset.label;
+                                const isBmiLine = label.includes('BMI') || label === 'Underweight' || label === 'Normal max' || label === 'Overweight max';
+                                return `${label}: ${context.parsed.y}${isBmiLine ? '' : ` ${unitText}`}`;
                             }
                         }
                     }
