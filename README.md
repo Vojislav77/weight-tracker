@@ -1,62 +1,83 @@
 # Weight Tracker
 
-A responsive, privacy-focused Progressive Web Application (PWA) designed to help users log their daily weight, monitor their Body Mass Index (BMI), and track their health journeys through interactive data visualization. Built entirely with vanilla web technologies, this application runs entirely client-side, ensuring user data never leaves their device.
+A clean, privacy-friendly weight tracking app. Log your weight, height, and goal, and watch your progress on an interactive chart with BMI bands — all data stays on your device.
+Built as a progressive web app (PWA) and also packaged as a Linux desktop app (AppImage + RPM).
 
 <img width="831" height="1174" alt="wt" src="https://github.com/user-attachments/assets/0272cdd5-5cbf-4d27-8ac0-1e587a2eed7f" />
 
-
 Live Demo
+
 [Click here to try it live](https://vojislav77.github.io/weight-tracker)
 
 ## Features
 
-### Data Tracking and Statistics
-* **Weight Logging:** Add or overwrite weight logs for any selected date with internal conversion fallback logic.
-* **Comprehensive Metrics:** Displays a dynamic summary grid showing current, starting, net change, average, minimum, and maximum recorded weights.
-* **Integrated BMI Calculator:** Calculates real-time BMI and dynamically categorizes health status (Underweight, Normal, Overweight, Obese) when height data is provided.
-* **Target Management:** Set, track, and clear personalized weight goals.
+- Add / delete weight entries with a custom date picker (EU and US formats, mobile swipe support)
+- Unit toggles: kg ↔ lbs, height in cm ↔ ft/in
+- Statistics: current, start, change, average, min, max
+- BMI calculation with category badges (underweight / normal / overweight / obese)
+- Progress chart with weight or BMI view, goal line, and BMI reference bands
+- Light / dark theme
+- Export / Import JSON backup
+- Offline support via service worker (Chart.js bundled locally)
+- Dismissible backup reminder
+- Installable PWA
+- Linux desktop builds (AppImage, RPM)
 
-### Interactive Visualizations
-* **Dynamic Charting:** Features a robust line chart powered by Chart.js mapping weight or BMI trends over time.
-* **Visual Guides:** Automatically renders customizable threshold reference lines for health bands in BMI mode and custom target goal lines in weight mode.
-* **Adaptive Themes:** Fully optimized rendering configurations for both light and dark display modes.
+## Tech Stack
 
-### Localization and Customization
-* **Regional Toggle:** Switch seamlessly between Metric (kg, cm, Monday-first calendar) and Imperial/US (lbs, ft/in, Sunday-first calendar) standards.
-* **Timezone-Safe Calendar:** A custom-built, accessible inline calendar picker designed to bypass traditional browser UTC date shift issues.
-* **Collapsible UI:** Content sections (History, Statistics) can be collapsed to optimize layout readability on smaller devices.
+- Vanilla HTML / CSS / JS (no framework, no build step)
+- Chart.js for the progress chart
+- Service worker for offline caching
+- LocalStorage for data persistence
+- Electron + electron-builder for the desktop packages
 
-### Privacy and Portability
-* **Local Storage Integration:** Saves preferences and data entries directly within the browser cache, operating fully without external databases or tracking scripts.
-* **Data Portability:** Features safe import and export protocols via JSON files, allowing manual data backup and restoration.
-* **Offline Functionality:** Service Worker registration enables Progressive Web App functionality, allowing installation on desktop or mobile environments with full offline functionality.
+## Recent Changes
 
-## File Architecture
+- **Cleaned up `index.html`** — removed leftover injected AdGuard scripts that were accidentally copied into the page.
+- **Fixed BMI tooltip bug** — tooltips in BMI chart mode no longer show the weight unit (kg/lbs) on BMI values.
+- **Better offline support** — Chart.js is now cached by the service worker and bundled locally in the desktop build, so charts work with no network.
+- **Fresh caching strategy** — the service worker now uses stale-while-revalidate and a bumped cache version, so app updates are picked up automatically instead of serving stale files forever.
+- **XSS-hardened history list** — entries are rendered with safe DOM APIs instead of `innerHTML`.
+- **Backup reminder** — a small, dismissible note appears (only when you have data) if you haven't exported in 7+ days; exporting hides it.
+- **Desktop packages** — added AppImage and RPM builds wrapping the app in Electron (localStorage persists via a secure `app://` origin).
 
-* `index.html` - The structural markup optimized for web accessibility (ARIA roles) and a responsive view layout.
-* `app.js` - Core application script governing data management, application states, Chart.js initialization, operational math, and domestic DOM handling.
-* `styles.css` - UI layout styles containing the custom variable frameworks governing the light and dark application themes.
+## Usage (browser)
 
-## Getting Started
+Open `index.html` directly in a browser, or serve the folder:
 
-### Prerequisites
-To run or develop this application locally, you only need a modern web browser. No server environment, runtime packages (Node.js), or compiler installs are necessary.
+```sh
+python3 -m http.server 8000
+```
 
-### Installation
+## Desktop packages
 
-1. Clone the repository to your local machine:
-   ```bash
-   git clone [https://github.com/your-username/weight-tracker.git](https://github.com/your-username/weight-tracker.git)
-2. Navigate into the project directory:
-   cd weight-tracker
-3. Open index.html directly in any web browser, or serve it using a local development server plugin (e.g., Live Server in VS Code) to test Service Worker behaviors.
+- **AppImage** — `Weight Tracker-1.0.0.AppImage`: self-contained, just run it.
+- **RPM** — `weight-tracker-1.0.0-1.fc44.x86_64.rpm` (Fedora/RHEL):
 
-## Dependencies
+```sh
+sudo dnf install ./weight-tracker-1.0.0-1.fc44.x86_64.rpm
+```
 
-    Chart.js - Integrated via CDN for canvas-based responsive plotting.
+Uninstall:
 
-    Google Fonts - Imports the 'Outfit' sans-serif typography package.
+```sh
+sudo dnf remove weight-tracker
+```
 
-## License
+### Build the desktop packages from source
 
-Distributed under the MIT License. See LICENSE for more information.
+```sh
+npm install
+npm run dist   # produces AppImage + rpm in dist/
+```
+
+Note: building the RPM relies on `rpmbuild` (from `rpm-build`) on Fedora.
+
+## Data & Privacy
+
+All data is stored locally in your browser's `localStorage` (or the app's user data directory for the desktop builds). There are no accounts and no servers. Use **Export Data** to create a JSON backup.
+
+## Author
+
+Vojislav Korać
+Vibe coded with ❤
