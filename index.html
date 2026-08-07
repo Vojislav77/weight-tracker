@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weight Tracker</title>
-    <script type="text/javascript" nonce="9e7606afbd3f4a92963c7bae358" src="//local.adguard.org?ts=1780497778640&amp;type=content-script&amp;dmn=prod-chat-kimi.tos-cn-beijing.volces.com&amp;url=https%3A%2F%2Fprod-chat-kimi.tos-cn-beijing.volces.com%2Fkimi-fs%2Fokc%2Fdp7lrhioopcg6%2Foutput%2Findex.html%3FX-Tos-Algorithm%3DTOS4-HMAC-SHA256%26X-Tos-Credential%3DAKLTYTJlNjgwMjY2ZDBkNDFiYmI5YWNiZDBlZmFmYjIzZTA%252F20260603%252Fcn-beijing%252Ftos%252Frequest%26X-Tos-Date%3D20260603T152456Z%26X-Tos-Expires%3D518400%26X-Tos-Signature%3Dec525f741b0b94d6a1c19fb03d2a5623b9643048d4a051be16b7a685ca9c682f%26X-Tos-SignedHeaders%3Dhost%26response-content-disposition%3Dattachment%253B%2Bfilename%252A%253DUTF-8%2527%2527index.html&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="9e7606afbd3f4a92963c7bae358" src="//local.adguard.org?ts=1780497778640&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script><link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon.svg">
     <!-- Use Google Fonts -->
@@ -186,6 +186,10 @@
                 <div class="collapsible-content" id="historyContent">
                     <div class="history-list" id="historyList">
                         <!-- History items will be injected here -->
+                    </div>
+                    <div class="backup-reminder" id="backupReminder" role="status" style="display: none;">
+                        <span>Your data is stored only in this browser. Consider exporting a backup.</span>
+                        <button type="button" class="btn-dismiss" id="backupReminderDismiss">Dismiss</button>
                     </div>
                     <div class="data-actions">
                         <button type="button" class="btn-secondary" id="btnExport">
