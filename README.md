@@ -80,4 +80,5 @@ All data is stored locally in your browser's `localStorage` (or the app's user d
 ## Author
 
 Vojislav Korać
+
 Vibe coded with ❤
