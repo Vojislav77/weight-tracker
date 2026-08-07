@@ -1,11 +1,12 @@
-const CACHE_NAME = 'weight-tracker-v1';
+const CACHE_NAME = 'weight-tracker-v2';
 const urlsToCache = [
     './',
     './index.html',
     './styles.css',
     './app.js',
     './manifest.json',
-    './icon.svg'
+    './icon.svg',
+    'https://cdn.jsdelivr.net/npm/chart.js'
 ];
 
 self.addEventListener('install', event => {
@@ -33,18 +34,32 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+    const request = event.request;
+
+    // Only handle GET requests
+    if (request.method !== 'GET') return;
+
     event.respondWith(
-        caches.match(event.request)
-            .then(response => {
-                if (response) {
+        caches.match(request).then(cachedResponse => {
+            // Stale-while-revalidate: serve cached copy instantly,
+            // then refresh the cache in the background when online.
+            const networkPromise = fetch(request)
+                .then(response => {
+                    if (response && response.status === 200) {
+                        const clone = response.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+                    }
                     return response;
-                }
-                return fetch(event.request).catch(() => {
-                    // Fallback for offline
-                    if (event.request.mode === 'navigate') {
+                })
+                .catch(() => {
+                    // Network failed: fall back to cached index.html for navigation
+                    if (request.mode === 'navigate') {
                         return caches.match('./index.html');
                     }
+                    return cachedResponse;
                 });
-            })
+
+            return cachedResponse || networkPromise;
+        })
     );
 });
