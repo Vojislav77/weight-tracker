@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weight-tracker-v2';
+const CACHE_NAME = 'weight-tracker-v3';
 const urlsToCache = [
     './',
     './index.html',
@@ -6,6 +6,7 @@ const urlsToCache = [
     './app.js',
     './manifest.json',
     './icon.svg',
+    './icon.png',
     'https://cdn.jsdelivr.net/npm/chart.js'
 ];
 

@@ -1,0 +1,31 @@
+{
+  "appId": "com.vojislav77.weighttracker",
+  "productName": "Weight Tracker",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "index.html",
+    "styles.css",
+    "app.js",
+    "manifest.json",
+    "sw.js",
+    "icon.png",
+    "icon.ico",
+    "icon.svg",
+    "electron/**/*",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "icon.ico"
+  },
+  "portable": {
+    "artifactName": "Weight-Tracker-Portable.exe"
+  }
+}

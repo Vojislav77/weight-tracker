@@ -147,10 +147,10 @@ function calculateBMI(weightKg, heightCm) {
 }
 
 function getBMICategory(bmi) {
-    if (bmi < 18.5) return { label: 'Underweight', class: 'bmi-underweight', color: '#3b82f6' };
-    if (bmi < 25) return { label: 'Normal', class: 'bmi-normal', color: '#10b981' };
-    if (bmi < 30) return { label: 'Overweight', class: 'bmi-overweight', color: '#f59e0b' };
-    return { label: 'Obese', class: 'bmi-obese', color: '#ef4444' };
+    if (bmi < 18.5) return { label: 'Underweight', class: 'bmi-underweight', color: isDarkTheme ? '#60CDFF' : '#0067C0' };
+    if (bmi < 25) return { label: 'Normal', class: 'bmi-normal', color: isDarkTheme ? '#38D3B7' : '#0F7B6C' };
+    if (bmi < 30) return { label: 'Overweight', class: 'bmi-overweight', color: isDarkTheme ? '#F5B74F' : '#A35E0B' };
+    return { label: 'Obese', class: 'bmi-obese', color: isDarkTheme ? '#FF7B72' : '#C42B1C' };
 }
 
 function formatBMI(bmi) {
@@ -267,8 +267,11 @@ function openCalendar() {
     const rect = dateDisplay.getBoundingClientRect();
     const scrollY = window.scrollY || window.pageYOffset;
     const scrollX = window.scrollX || window.pageXOffset;
-    customCalendar.style.top = (rect.bottom + scrollY + 8) + 'px';
-    customCalendar.style.left = (rect.left + scrollX) + 'px';
+    const calWidth = 296;
+    const maxLeft = Math.max(12, window.innerWidth - calWidth - 12);
+    const desiredLeft = Math.min(rect.left + scrollX, maxLeft + scrollX);
+    customCalendar.style.top = (rect.bottom + scrollY + 6) + 'px';
+    customCalendar.style.left = desiredLeft + 'px';
     customCalendar.classList.add('open');
     dateDisplay.classList.add('open');
     renderCalendar();
@@ -437,7 +440,9 @@ themeToggle.addEventListener('change', (e) => {
         console.warn('Failed to save theme preference:', e);
     }
     applyTheme();
-    renderChart(isLbs ? 'lbs' : 'kg');
+    const unitText = isLbs ? 'lbs' : 'kg';
+    if (weightData.length > 0) updateStats(unitText);
+    renderChart(unitText);
 });
 
 unitToggle.addEventListener('change', (e) => {
@@ -785,6 +790,9 @@ function applyTheme() {
     } else {
         document.body.classList.remove('dark-theme');
     }
+    if (window.weightTrackerApi && typeof window.weightTrackerApi.setThemeBackground === 'function') {
+        window.weightTrackerApi.setThemeBackground(isDarkTheme ? 'dark' : 'light');
+    }
 }
 
 // ─── UI Updates ───
@@ -944,34 +952,44 @@ function renderChart(unitText) {
         chartTitle = `Weight (${unitText})`;
     }
 
-    // Theme specific colors for the chart
-    const tooltipBg = isDarkTheme ? 'rgba(30, 30, 46, 0.9)' : 'rgba(255, 255, 255, 0.9)';
-    const textColor = isDarkTheme ? '#e0e0e0' : '#334e68';
-    const gridColor = isDarkTheme ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
-    const pointBorderColor = isDarkTheme ? '#121212' : '#ffffff';
+    // Theme specific colors for the chart (Windows 11 Fluent Nordic Spruce)
+    const chartFont = "'Segoe UI Variable', 'Segoe UI', 'Inter', system-ui, sans-serif";
+    const accentColor = isDarkTheme ? '#38D3B7' : '#0F7B6C';
+    const tooltipBg = isDarkTheme ? 'rgba(38, 42, 46, 0.96)' : 'rgba(255, 255, 255, 0.96)';
+    const tooltipBorder = isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 30, 0.10)';
+    const textColor = isDarkTheme ? '#B4BFC8' : '#4D5B66';
+    const tooltipTitleColor = isDarkTheme ? '#F3F6F8' : '#172026';
+    const gridColor = isDarkTheme ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 30, 0.06)';
+    const pointBorderColor = isDarkTheme ? '#262A2E' : '#FFFFFF';
+
+    const areaGradient = ctx.createLinearGradient(0, 0, 0, 280);
+    areaGradient.addColorStop(0, isDarkTheme ? 'rgba(56, 211, 183, 0.24)' : 'rgba(15, 123, 108, 0.18)');
+    areaGradient.addColorStop(1, isDarkTheme ? 'rgba(56, 211, 183, 0.0)' : 'rgba(15, 123, 108, 0.0)');
 
     const datasets = [{
         label: chartTitle,
         data: dataPoints,
-        borderColor: '#10b981',
-        backgroundColor: 'rgba(16, 185, 129, 0.2)',
-        borderWidth: 3,
-        pointBackgroundColor: '#06b6d4',
+        borderColor: accentColor,
+        backgroundColor: areaGradient,
+        borderWidth: 2.5,
+        pointBackgroundColor: accentColor,
         pointBorderColor: pointBorderColor,
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: '#06b6d4',
-        pointRadius: 5,
-        pointHoverRadius: 7,
+        pointBorderWidth: 2,
+        pointHoverBackgroundColor: pointBorderColor,
+        pointHoverBorderColor: accentColor,
+        pointHoverBorderWidth: 2.5,
+        pointRadius: 4,
+        pointHoverRadius: 6,
         fill: true,
-        tension: 0.4 // smooth curves
+        tension: 0.35
     }];
 
     // Add BMI reference lines when in BMI mode
     if (isBMIChart && userHeightCm) {
         const refLines = [
-            { bmi: 18.5, color: '#3b82f6', label: 'Underweight' },
-            { bmi: 25, color: '#10b981', label: 'Normal max' },
-            { bmi: 30, color: '#f59e0b', label: 'Overweight max' }
+            { bmi: 18.5, color: isDarkTheme ? '#60CDFF' : '#0067C0', label: 'Underweight' },
+            { bmi: 25, color: accentColor, label: 'Normal max' },
+            { bmi: 30, color: isDarkTheme ? '#F5B74F' : '#C87A19', label: 'Overweight max' }
         ];
         refLines.forEach(ref => {
             datasets.push({
@@ -1000,7 +1018,7 @@ function renderChart(unitText) {
         datasets.push({
             label: isBMIChart && userHeightCm ? 'Goal BMI' : `Goal (${unitText})`,
             data: weightData.map(() => goalValue),
-            borderColor: '#f59e0b',
+            borderColor: isDarkTheme ? '#F5B74F' : '#C87A19',
             borderWidth: 2,
             borderDash: [6, 4],
             pointRadius: 0,
@@ -1011,12 +1029,17 @@ function renderChart(unitText) {
         });
     }
 
+    const showLegend = goalWeightKg !== null || (isBMIChart && userHeightCm);
+
     if (weightChart) {
         // Efficient update: just update data instead of destroying
         weightChart.data.labels = labels;
         weightChart.data.datasets = datasets;
+        weightChart.options.plugins.legend.display = showLegend;
+        weightChart.options.plugins.legend.labels.color = textColor;
         weightChart.options.plugins.tooltip.backgroundColor = tooltipBg;
-        weightChart.options.plugins.tooltip.titleColor = textColor;
+        weightChart.options.plugins.tooltip.borderColor = tooltipBorder;
+        weightChart.options.plugins.tooltip.titleColor = tooltipTitleColor;
         weightChart.options.plugins.tooltip.bodyColor = textColor;
         weightChart.options.scales.y.title.text = yAxisLabel;
         weightChart.options.scales.y.title.color = textColor;
@@ -1037,10 +1060,10 @@ function renderChart(unitText) {
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        display: goalWeightKg !== null || (isBMIChart && userHeightCm),
+                        display: showLegend,
                         labels: {
                             color: textColor,
-                            font: { family: "'Outfit', sans-serif" },
+                            font: { family: chartFont, size: 12 },
                             usePointStyle: true,
                             filter: function(item) {
                                 // Hide BMI reference lines from legend to keep it clean
@@ -1055,12 +1078,15 @@ function renderChart(unitText) {
                     },
                     tooltip: {
                         backgroundColor: tooltipBg,
-                        titleColor: textColor,
+                        titleColor: tooltipTitleColor,
                         bodyColor: textColor,
-                        borderColor: 'rgba(16, 185, 129, 0.5)',
+                        borderColor: tooltipBorder,
                         borderWidth: 1,
+                        cornerRadius: 8,
                         padding: 10,
                         displayColors: false,
+                        titleFont: { family: chartFont, weight: '600', size: 13 },
+                        bodyFont: { family: chartFont, size: 13 },
                         callbacks: {
                             label: function(context) {
                                 const label = context.dataset.label;
@@ -1073,34 +1099,38 @@ function renderChart(unitText) {
                 scales: {
                     y: {
                         beginAtZero: false,
+                        border: { display: false },
                         title: {
                             display: true,
                             text: yAxisLabel,
                             color: textColor,
                             font: {
-                                family: "'Outfit', sans-serif",
-                                size: 12
+                                family: chartFont,
+                                size: 12,
+                                weight: '500'
                             }
                         },
                         grid: {
-                            color: gridColor,
-                            drawBorder: false
+                            color: gridColor
                         },
                         ticks: {
                             color: textColor,
                             font: {
-                                family: "'Outfit', sans-serif"
+                                family: chartFont,
+                                size: 12
                             }
                         }
                     },
                     x: {
+                        border: { display: false },
                         grid: {
                             display: false
                         },
                         ticks: {
                             color: textColor,
                             font: {
-                                family: "'Outfit', sans-serif"
+                                family: chartFont,
+                                size: 12
                             }
                         }
                     }
