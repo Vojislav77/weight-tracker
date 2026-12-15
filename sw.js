@@ -37,8 +37,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
     const request = event.request;
 
-    // Only handle GET requests
+    // Only handle HTTP(S) GET requests (never intercept file:// or extension schemes)
     if (request.method !== 'GET') return;
+    if (!request.url.startsWith('http://') && !request.url.startsWith('https://')) return;
 
     event.respondWith(
         caches.match(request).then(cachedResponse => {
@@ -55,9 +56,9 @@ self.addEventListener('fetch', event => {
                 .catch(() => {
                     // Network failed: fall back to cached index.html for navigation
                     if (request.mode === 'navigate') {
-                        return caches.match('./index.html');
+                        return caches.match('./index.html').then(res => res || Response.error());
                     }
-                    return cachedResponse;
+                    return cachedResponse || Response.error();
                 });
 
             return cachedResponse || networkPromise;

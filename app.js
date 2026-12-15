@@ -1169,9 +1169,12 @@ function handleSwipe() {
     }
 }
 
-// ─── Service Worker Registration (PWA) ───
+// ─── Service Worker Registration (PWA, web only) ───
 
-if ('serviceWorker' in navigator) {
+const isElectronApp = Boolean(window.weightTrackerApi && window.weightTrackerApi.isElectron);
+const isHttpOrigin = window.location.protocol === 'https:' || window.location.protocol === 'http:';
+
+if ('serviceWorker' in navigator && !isElectronApp && isHttpOrigin) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(err => {
             console.log('ServiceWorker registration failed:', err);

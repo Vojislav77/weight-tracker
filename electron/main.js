@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, session } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -61,7 +61,15 @@ if (!gotTheLock) {
 
   app.setAppUserModelId('com.vojislav77.weighttracker');
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    try {
+      await session.defaultSession.clearStorageData({
+        storages: ['serviceworkers', 'cachestorage'],
+      });
+    } catch (err) {
+      console.warn('Failed to clear service worker storage:', err);
+    }
+
     createWindow();
 
     app.on('activate', () => {
